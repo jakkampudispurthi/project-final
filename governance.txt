@@ -1,0 +1,57 @@
+GOVERNANCE FRAMEWORK — Cornerstone Relief International, 2030
+
+Anchored to three layers, not competitors: NIST AI RMF 1.0 (voluntary,
+US, Govern/Map/Measure/Manage), the EU AI Act (binding EU law, risk
+tiers + GPAI regime — timeline volatile, verify), and ISO/IEC 42001
+(certifiable AI management system).
+
+| # | Control | Owner (named human) | Artifact | Gate / cadence |
+|---|---|---|---|---|
+| 1 | Model registry: versioning, lineage, aliases | Priya Nair, Platform Engineering Lead | Model registry (e.g. MLflow-compatible), @champion/@challenger aliases | Every promotion |
+| 2 | Model + data documentation | Priya Nair, Platform Engineering Lead | Model card + datasheet per deployed model | Before staging |
+| 3 | AIBOM (ingredients label per system) | Priya Nair, Platform Engineering Lead | CycloneDX ML-BOM per release | Per release |
+| 4 | Retention satisfying EU AI Act Art. 12 logging | Daniel Osei, IT Security Lead | WORM/object-lock bucket, signed artifacts | Continuous |
+| 5 | Autonomy ladder + approval gates | Daniel Osei, IT Security Lead | autonomy-ladder.yaml (CRI adaptation, see automation-plan.txt) | Per action class |
+| 6 | LLM security program | Daniel Osei, IT Security Lead | OWASP LLM Top 10 + MITRE ATLAS map (security-plan.txt) | Quarterly red team |
+| 7 | Human oversight (EU AI Act Art. 14) | Amara Chukwu, HQ IT Lead | Named accountable owner per system, logged sign-off record | Per high-risk system, reviewed 90 days |
+| 8 | Consumption cost guardrails | Amara Chukwu, HQ IT Lead | Spend caps per inference-platform.yaml + cost-analysis.txt | Per budget period (monthly) |
+| 9 | Risk classification (RMF Map) | Amara Chukwu, HQ IT Lead | Risk register entry per AI system | Per system, 90-day review |
+| 10 | Incident + drift response | Daniel Osei, IT Security Lead | Runbook + on-call rotation across the 9-person team | Tested twice/year |
+
+===================================================================
+FRAMEWORK NOTE
+===================================================================
+
+NIST AI RMF gives CRI a functional vocabulary for organizing risk
+activities (Govern/Map/Measure/Manage) without legal force. The EU AI
+Act gives CRI binding legal obligations, tied to risk classification,
+that apply to any CRI system serving EU-based donors or field offices
+regardless of where CRI itself is headquartered. ISO/IEC 42001 gives
+CRI a certifiable management-system standard a donor or partner
+organization could independently audit against, which matters for a
+relief organization whose funding depends on institutional trust.
+
+As of this writing (2026-08-12), the EU AI Act's high-risk obligations
+remain affected by the Digital Omnibus deferral — standalone Annex III
+high-risk systems were deferred from the original 2 August 2026 date
+to 2 December 2027, with that deferral formally adopted by both the
+European Parliament (16 June 2026) and the Council (29 June 2026).
+Article 50 transparency obligations were NOT deferred and remain live
+on the original schedule. Re-verify this status before certifying any
+CRI system against it — the governance-checklist.txt starter file's
+own warning applies directly: regulation timelines move, and this
+framework's row 9 (90-day risk-register review) is the mechanism that
+keeps CRI's classification current rather than assumed.
+
+===================================================================
+WHY A CONTROL WITH NO NAMED OWNER IS NOT GOVERNANCE
+===================================================================
+
+Every row above names a real accountable person, not a team or a
+department. This is deliberate: a control assigned to "IT" or
+"Platform Engineering" as an abstraction has no one who answers when
+it fails. The three named owners here (Priya Nair, Daniel Osei, Amara
+Chukwu) are fictional for this exercise, but the discipline is not —
+in CRI's real org chart, each of these ten rows would be a specific
+person's job, reviewed at the stated cadence, not a policy document
+nobody is individually responsible for keeping current.

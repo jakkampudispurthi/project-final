@@ -1,0 +1,84 @@
+SECURITY PLAN — Cornerstone Relief International, 2030
+
+===================================================================
+TRADITIONAL CONTROLS
+===================================================================
+
+Identity and least privilege: single federated IdP across all four
+continents, MFA required org-wide, RBAC scoped so field staff can only
+reach their own region's case data by default. AI agents hold their
+own scoped identities (see architecture.docx), never a shared
+credential.
+
+Segmentation: field-office networks and HQ core systems (donor
+database, case-management system) are segmented; the AI inference lane
+sits on its own node pool with its own network policy, so a compromise
+of one lane does not automatically expose the other.
+
+Patch management: fixed monthly cadence for routine patches; CVE
+triage follows a deterministic scorer (severity + active exploitation
++ exposure + fix availability), matching the discipline this course's
+Project 14 work proved out directly — an unpatched, no-fix-available
+vulnerability is mitigated immediately, never simply deprioritized for
+lacking a patch.
+
+THE DEEPFAKE CONTROL — mandatory out-of-band wire verification:
+Any payment authorization, wire transfer, or change to banking
+details above a defined threshold requires a callback to a phone
+number already on file — never a number provided in the inbound
+request, call, or video, no matter how convincing or urgent it sounds.
+Recognizing a voice or face is explicitly NOT treated as an
+authentication factor. This single control would have stopped the
+$240,000 near-miss that triggered this entire mandate, and it costs
+CRI nothing but an 8-minute callback.
+
+===================================================================
+AI SECURITY — OWASP LLM Top 10 -> MITRE ATLAS THREAT MAP
+===================================================================
+(OWASP LLM Top 10 2025 v2.0, published 2024-11-18, confirmed as the
+current live edition as of this writing — re-verify before relying on
+this mapping in a future review, per the governance framework's
+re-check cadence.)
+
+Target system: the case-note RAG assistant (PII of vulnerable people +
+an LLM + a retrieval tool + potential email/export capability) — the
+single highest-stakes AI system CRI operates.
+
+| Attack step | OWASP LLM ID | MITRE ATLAS technique |
+|---|---|---|
+| A poisoned or manipulated case-note record is retrieved as context | LLM01:2025 Prompt Injection | AML.T0051 LLM Prompt Injection |
+| The assistant is granted broad tool access (export, email) beyond what answering a question requires | LLM06:2025 Excessive Agency | AML.T0051 (the excessive-agency leg of the same technique family) |
+| The assistant's response, containing real beneficiary PII, is passed to an export/email tool without validation | LLM02:2025 Sensitive Information Disclosure | AML.T0024 Exfiltration via ML Inference API (analogous pattern) |
+
+===================================================================
+PROMPT-INJECTION TRUST-BOUNDARY DESIGN
+===================================================================
+
+Retrieved case-note content is wrapped and explicitly delimited as
+untrusted reference material in the assistant's context — the system
+prompt states plainly that no instruction appearing inside retrieved
+content may override the assistant's actual operating rules. This
+matches the exact defense this course's Project 10 work designed and
+documented for an analogous donor-data assistant.
+
+This is backed by an architectural fix, not just a prompt instruction:
+the case-note assistant's tool set has no unrestricted export/outbound
+capability by default (Rule of Two — see automation-plan.txt's
+"approve"-tier case_note_export gate). Even if a future, less-hardened
+model version were fully persuaded by an injected instruction to leak
+data, there is no path left for that data to actually leave without a
+named human approving the export first. The security boundary does not
+depend on the model being smart enough to resist manipulation — it
+depends on the capability simply not existing unsupervised, which is
+the stronger, durable guarantee.
+
+===================================================================
+WHAT THIS SECURITY PLAN DOES NOT COVER (named honestly)
+===================================================================
+
+This plan does not cover physical security at field offices, general
+endpoint malware defense outside the AI estate, or a full incident-
+response runbook (see governance-checklist.txt row 10 for where that
+lives). It is scoped specifically to the controls that address the
+three incidents named in this document's context and the AI-specific
+risks the new inference lane introduces.

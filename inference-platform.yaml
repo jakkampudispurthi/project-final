@@ -1,0 +1,34 @@
+# inference-platform.yaml — a reference sketch of the GenAI inference lane.
+# This is a TEACHING sketch, not a deploy-ready manifest. It shows the durable
+# shape of an AI-native serving stack (Kubernetes + GPU Operator + DRA + KServe/vLLM)
+# and where governance hooks attach. Pin every image to a digest in production;
+# the version LINES below are mid-2026 snapshots and drift weekly — re-verify.
+
+platform:
+  control_plane:
+    kubernetes: ">=1.34"          # DRA (Dynamic Resource Allocation) GA in v1.34
+    gpu_operator: "26.3.x"        # NVIDIA GPU Operator line; manages drivers + plugins
+    scheduler: "kueue + volcano"  # gang/queue scheduling for AI jobs
+
+  # DRA replaces opaque `nvidia.com/gpu: 1` integer requests with declarative claims.
+  resource_claim:
+    deviceClassName: "gpu.nvidia.com"
+    selectors:
+      - product: "H100"
+        partition: "mig-3g.40gb"  # request a MIG slice, not a whole card (see Ch6)
+
+  serving_lane:
+    engine: "vllm"                # production serving: PagedAttention, continuous batching
+    runtime: "kserve"             # model-serving control plane; canary + shadow built in
+    model_source: "oci-artifact"  # weights as OCI artifacts -> registry signing/scanning
+    model_id: "PIN-ME"            # pin the exact model ID/digest; never "latest"
+    api: "openai-compatible"      # /v1/chat/completions — the universal lingua franca
+
+  governance_hooks:
+    telemetry: "opentelemetry"    # one backbone across infra/app/model telemetry
+    audit_log: "worm-bucket"      # EU AI Act Art. 12 logging target
+    agent_interop: "mcp"          # agent-to-tool; A2A for agent-to-agent
+    spend_cap_usd_per_day: 200    # consumption guardrail
+
+# Durable-standards bet (survives renames): OTel, OpenAI-compatible API,
+# Open Inference Protocol, MCP/A2A, OCI artifacts. Bet on these, not brand names.

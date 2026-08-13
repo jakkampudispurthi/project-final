@@ -1,0 +1,98 @@
+AI STRATEGY — Cornerstone Relief International, 2030
+
+===================================================================
+THE TOOL THREAD — what CRI uses AI FOR
+===================================================================
+
+1. Case-note RAG assistant. Retrieves from a curated, access-controlled
+   corpus of beneficiary case notes and drafts summaries, translation
+   assists, and field-report triage for HQ and regional staff. This is
+   the highest-stakes use case CRI has, given the incident that started
+   this whole mandate — it gets the strictest governance of anything
+   in this strategy.
+
+2. Donor correspondence drafting. Drafts thank-you letters, update
+   emails, and grant-report first drafts from structured donor/gift
+   records — a low-stakes, high-volume task well suited to a small
+   IT team's actual capacity.
+
+3. AIOps assistant. Watches infrastructure telemetry and proposes
+   diagnoses and remediation options to the 9-person team; never acts
+   above the "recommend" rung without explicit approval (see
+   Automation Plan).
+
+4. Field-report triage and translation. Summarizes and routes incoming
+   field reports across CRI's four-continent footprint, flagging
+   urgent items (safety incidents, medical emergencies) for human
+   review rather than auto-resolving anything.
+
+===================================================================
+THE WORKLOAD THREAD — what AI infrastructure CRI actually RUNS
+===================================================================
+
+1. An inference lane on the shared Kubernetes control plane (per
+   architecture.docx), serving the case-note assistant and the AIOps
+   agent via vLLM behind KServe, OpenAI-compatible API, weights as
+   pinned OCI artifacts.
+
+2. A retrieval layer (vector store + embedding pipeline) over the
+   case-note corpus specifically — this is the component under the
+   strictest data-residency and access-control requirements in the
+   whole estate, since it directly serves beneficiary PII.
+
+3. An MCP-based tool layer connecting the AIOps agent to read-only
+   telemetry tools and gated remediation tools, following the same
+   least-privilege, read-only-by-default design this course's Project
+   15 work proved out directly (a server with no write path is safer
+   than a write path defended only by policy).
+
+===================================================================
+MODEL-TIER CHOICES — the right model for the job, not the biggest one
+===================================================================
+
+- Donor correspondence and routine field-report triage: a small,
+  cheap model tier (e.g. the haiku/flash class — $1/$5 per 1M
+  tokens in/out, per estate_cost.py's snapshot pricing). High
+  volume, low individual stakes, cost matters most.
+
+- Case-note RAG assistant: a mid tier model (e.g. the sonnet class,
+  $3/$15 per 1M) — this workload needs stronger reasoning to avoid
+  the exact hallucination-under-fluency failure mode this course's
+  Project 13 work measured directly (a model can be perfectly
+  grounded in wording and still apply the wrong branch of a policy
+  to a situation). Quality matters more than raw cost here because
+  the subject matter is vulnerable people's case data.
+
+- AIOps agent (diagnosis/recommendation only, never top-tier autonomy):
+  a mid tier is sufficient — it only ever proposes, a human always
+  reasons over the proposal before anything happens, so the cost of
+  an occasional imperfect suggestion is low as long as the human gate
+  holds (see Automation Plan).
+
+No workload at CRI runs on a top-tier/flagship model by default. That
+tier's cost only becomes justified for a task where reasoning quality
+directly and materially changes a real-world outcome — CRI has not yet
+identified one, and defaulting to flagship "because it's better" is
+exactly the un-costed maximalism the course's Coach's Note warns
+against.
+
+===================================================================
+BUILD vs. BUY vs. SELF-HOST — the stance, defended
+===================================================================
+
+CRI's default stance is API (buy), not self-host, for all four
+workloads listed above. This is a direct, measured conclusion, not a
+default assumption: running estate_cost.py at CRI's projected volume
+(500M tokens/month) shows a self-hosted 8xH100 node costing $44.00
+effective per 1M tokens, versus $0.50-$5.00 per 1M for any API tier
+in the same script — self-hosting is roughly 9x to 88x more expensive
+at this volume, even before counting the GPU-operations expertise a
+9-person team does not currently have in-house.
+
+This is not a permanent stance. See cost-analysis.txt for the
+sustained-volume threshold at which this crossover flips, and
+decision-memo.docx for the full weighing of cost against data
+residency for the specific case where this default is hardest to
+defend: the case-note assistant, which handles the PII of vulnerable
+people and is the one workload where "just use the cheapest API" is
+not an obviously correct answer on cost alone.

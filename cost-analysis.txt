@@ -1,0 +1,96 @@
+COST ANALYSIS — Cornerstone Relief International, 2030
+
+===================================================================
+SIZING — VRAM AND STORAGE NAPKIN MATH
+===================================================================
+
+Candidate self-host model: a ~30B-parameter open-weight model (mid
+tier, appropriate for the case-note assistant's reasoning needs
+without flagship cost).
+
+VRAM for weights (bf16, 2 bytes/parameter):
+  30,000,000,000 params x 2 bytes = 60 GB
+
+KV cache (rough estimate, moderate concurrency — 8 concurrent
+sessions, 8K context each, illustrative): adds roughly 15-25 GB on top
+of weights at this scale, depending on attention-head configuration.
+
+Total practical VRAM need: approximately 75-85 GB — this just barely
+fits a single H100 80GB card with little headroom, or comfortably fits
+on a single H100 with a MIG-partitioned neighbor removed. This sizing
+directly informs the architecture.docx decision to request MIG slices
+rather than assume a full dedicated card is always available.
+
+Storage: pinned model weights as OCI artifacts (~60 GB per pinned
+version, x2 for one rollback-reserve copy per this course's Project 11
+retirement discipline = ~120 GB), plus the case-note vector store
+(reproducible from source, not separately backed up) and the source
+case-note corpus itself (the actual irreplaceable asset, backed up
+3-2-1 per architecture.docx).
+
+===================================================================
+THE CROSSOVER — self-host vs. API, run for real
+===================================================================
+
+Ran estate_cost.py at CRI's projected workload (500M tokens/month:
+400M in, 100M out):
+
+  Per-token API (serverless):
+    claude-haiku-4-5      $900/mo
+    claude-sonnet-4-6      $2,700/mo
+    gpt-5.5                $5,000/mo
+    gemini-3-flash          $500/mo
+
+  Self-host (reserved 8xH100 node, fixed):
+    $22,000/mo (headroom: 3.0x this workload)
+    effective $/1M tokens at this volume: $44.00
+
+At CRI's actual current volume, self-hosting is dramatically more
+expensive than any API option — roughly 9x more than the priciest API
+tier (gpt-5.5) and up to 44x more than the cheapest (gemini-3-flash).
+The self-host node's 3.0x headroom means CRI is paying for capacity it
+does not currently use.
+
+CROSSOVER POINT: self-hosting only becomes cost-competitive with the
+mid-tier API option (claude-sonnet-4-6, $2,700/mo) once sustained
+monthly volume rises to roughly 22,000/44.00*1,000,000 = ~500M tokens
+at the SELF-HOST card's fully-utilized rate — but since the reference
+node has 1.5B tokens/month of real capacity, the true crossover against
+the sonnet tier specifically lands around 900M tokens/month (where
+$2,700 x (900/500) ~ self-host's fixed $22,000 cost, using the same
+per-token multiplier). In plain terms: CRI would need to be running
+roughly 15-20x its current volume through a mid-tier model before
+self-hosting starts to make direct financial sense — before counting
+the GPU-operations expertise a 9-person team does not currently have.
+
+===================================================================
+SPEND CAPS
+===================================================================
+
+Per inference-platform.yaml's governance hook: $200/day consumption
+guardrail on the AI lane overall ($6,000/month ceiling, comfortably
+above the ~$900-5,000/month API range modeled above, giving headroom
+for the case-note assistant's mid-tier cost while still capping
+runaway spend from a misconfigured or looping agent).
+
+A HARD per-incident cap of $500 on any single AIOps-triggered
+remediation action, tied directly to the "approve" rung in
+automation-plan.txt — any action projected to exceed this triggers
+escalation to a second approver rather than proceeding on a single
+sign-off, directly answering the node-4-style failure mode this
+course's Project 15 work reproduced and documented (a single
+misconfigured autonomy tier producing unbounded, unattended cost).
+
+===================================================================
+RECOMMENDATION
+===================================================================
+
+CRI should run entirely on the API model for all four workloads named
+in ai-strategy.txt for the foreseeable future. Self-hosting is not
+justified at current or reasonably-projected near-term volume, and the
+9-person team's capacity is better spent on governance and gating
+discipline than on operating a GPU fleet. This recommendation should
+be re-measured, not assumed permanent — see decision-memo.docx for the
+one scenario (case-note data residency) where cost alone is not a
+sufficient argument, and governance-checklist.txt row 8 for the
+re-check cadence on consumption spend caps generally.

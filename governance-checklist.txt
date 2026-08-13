@@ -1,0 +1,27 @@
+# governance-checklist.md — the AI-native org's control set (starter)
+
+A governance framework is not a paragraph that says "we take AI seriously." It is a
+checklist with an owner, an artifact, and a gate per row. Fill every cell. If a row
+has no named human owner, it is not governed — it is hoped for.
+
+Anchor it to the three GRC pillars (layers, not competitors):
+- **NIST AI RMF 1.0** — voluntary US framework: Govern / Map / Measure / Manage.
+- **EU AI Act** — binding EU law: risk tiers + GPAI regime (timeline is volatile; verify).
+- **ISO/IEC 42001** — certifiable AI management system (AIMS).
+
+| # | Control | Owner (named human) | Artifact | Gate / cadence |
+|---|---|---|---|---|
+| 1 | Model registry: versioning, lineage, aliases | | MLflow / Unity Catalog registry | every promotion |
+| 2 | Model + data documentation | | model card + datasheet | before staging |
+| 3 | AIBOM (ingredients label for each system) | | CycloneDX ML-BOM / SPDX 3.0 | per release |
+| 4 | Retention satisfying EU AI Act Art. 12 logging | | WORM/object-lock + signed artifacts | continuous |
+| 5 | Autonomy ladder + approval gates | | autonomy-ladder.yaml | per action class |
+| 6 | LLM security program | | OWASP LLM Top 10 + MITRE ATLAS map | quarterly red team |
+| 7 | Human oversight (EU AI Act Art. 14) | | named accountable owner per system | per high-risk system |
+| 8 | Consumption cost guardrails | | spend caps (AAU/AAC/PTU/GSU/token) | per budget period |
+| 9 | Risk classification (RMF Map) | | risk register entry | per system, 90-day review |
+| 10 | Incident + drift response | | runbook + on-call rotation | tested twice/year |
+
+> Reminder: regulation timelines move. As of mid-2026 the EU AI Act's high-risk
+> obligations are deferred (Digital Omnibus, provisional) — re-confirm the CURRENT
+> enforcement date before you certify anything against it.

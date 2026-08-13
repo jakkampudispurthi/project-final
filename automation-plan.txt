@@ -1,0 +1,117 @@
+AUTOMATION PLAN — Cornerstone Relief International, 2030
+
+Adapted from autonomy-ladder.yaml. Every action below is on exactly one
+rung; every rung is gated by reversibility and blast radius, not by
+what's technically convenient to automate. Every action, on every
+rung, is logged to the WORM audit trail (per architecture.docx's
+governance hooks).
+
+===================================================================
+OBSERVE — read-only, never changes state, safe to run unattended
+===================================================================
+
+Action: telemetry_scan (AIOps agent watches OTel metrics/logs across
+both lanes)
+Blast radius: none — no write path exists for this capability at all,
+by design (least privilege, not just policy).
+Rollback: not applicable.
+Rationale: identical to the design proven in this course's Project 15
+work — a capability that cannot write cannot be exploited into
+writing, regardless of what any injected content tries to instruct it
+to do.
+
+===================================================================
+RECOMMEND — proposes a hypothesis or fix in chat; a human applies it
+===================================================================
+
+Action: incident_diagnosis (AIOps agent proposes a likely root cause
+and a remediation option when telemetry matches a known runbook
+pattern)
+Blast radius: none directly — the action itself is speech, not a
+state change.
+Rollback: not applicable (nothing was changed).
+Rationale: this is deliberately capped below "approve" even though the
+underlying diagnostic logic could technically execute the fix itself —
+a human should read and confirm the DIAGNOSIS before any fix is even
+proposed for approval, not just approve the fix blind. Matches this
+course's Project 13 finding that a technically-grounded answer can
+still be practically wrong; a human checking the diagnosis, not just
+the action, catches that class of error.
+
+Action: modify_firewall_rule (as in the reference autonomy-ladder.yaml)
+Blast radius: changes the trust boundary itself.
+Rollback: human-applied, manually reversible.
+Rationale: per the Rule of Two — a network-boundary change touches the
+same trifecta logic guarding the case-note assistant. Never let an
+agent alone decide the org's trust boundary, even a reversible one.
+
+===================================================================
+APPROVE — agent prepares the change; a named human clicks approve
+===================================================================
+
+Action: case_note_export (any bulk export or download of case-note
+data, including a summary the assistant drafts for external sharing)
+Approver: Regional Program Director (named per office; e.g. for the
+East Africa field office, program-director-ea@cri.example.org)
+Blast radius: direct exposure risk for vulnerable people's PII —
+this is the highest-stakes action class in the entire estate.
+Rollback: not reversible once shared externally; approval must happen
+BEFORE the export, never as a post-hoc review.
+Rationale: this is the action class most directly tied to the incident
+that caused this whole mandate (a staffer pasting case notes into a
+public chatbot). No AI system at CRI may ever export case-note data
+without this specific gate, regardless of how routine the request
+looks.
+
+Action: rotate_credential (as in the reference autonomy-ladder.yaml)
+Approver: IT Security Lead
+Blast radius: security-sensitive; a compromised or injected agent must
+not be able to rotate its own or another system's credentials.
+Rollback: manually reversible by re-rotating.
+Rationale: unchanged from the reference file — credential rotation
+initiated by an agent, even a legitimate one, is exactly the kind of
+action a social-engineering or injection attack would try to trigger.
+
+Action: scale_deployment (AI-lane GPU capacity change)
+Approver: HQ IT Lead
+Blast radius: real, recurring cost — directly analogous to the
+node-4 mis-tiering failure documented in this course's Project 15
+work, where the SAME class of action, left ungated, produced
+unapproved recurring spend.
+Rollback: reversible, but the cost already incurred during the window
+it ran is not.
+Rationale: cost has a real ceiling for a 9-person nonprofit IT team;
+this is never automated past approve regardless of how reversible the
+underlying infrastructure change is.
+
+===================================================================
+ACT — agent applies inside policy guardrails, logs, and can self-rollback
+===================================================================
+
+Action: restart_stateless_pod (as in the reference autonomy-ladder.yaml)
+Blast radius: max 1 pod, automatic rollback available.
+Rationale: unchanged — idempotent, low blast radius, safe to automate,
+exactly the kind of boring, correct automation this project's Coach's
+Note describes as the actual goal.
+
+Action: clear_apt_cache / clear disposable build caches on CI runners
+Blast radius: none — removes only regenerable, disposable artifacts.
+Rollback: not needed; nothing of value is destroyed.
+Rationale: matches the same "reproducible, not irreplaceable" logic
+this course's Project 11 and 14 work applied to base-model caches — a
+capability with genuinely zero downside is the correct thing to fully
+automate, and drawing that line correctly (not too conservative, not
+too loose) is exactly what this rung is for.
+
+===================================================================
+NEVER ABOVE "RECOMMEND" — explicitly named, not left implicit
+===================================================================
+
+- delete_persistent_volume — irreversible data loss; human owns the
+  decision and the accountability, per the reference file.
+- Any action touching donor payment authorization or wire transfers —
+  this is the exact deepfake-adjacent risk that started CRI's mandate.
+  No AI system at CRI may ever be the sole authorizer of an outbound
+  payment, and any AI-assisted payment workflow requires the same
+  out-of-band human verification described in security-plan.txt,
+  regardless of how the request arrived or how convincing it sounded.

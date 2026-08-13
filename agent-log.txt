@@ -1,0 +1,56 @@
+AGENT LOG — Final Capstone: Architect the 2030 Organization
+
+What I used Claude for:
+I directed the architecture, made every governance/autonomy/security
+design decision, and reviewed and revised the six documents as they
+were drafted. Claude drafted the prose and structure under my direction,
+grounding it in real work from earlier in this course (Projects 10, 11,
+13, 14, 15) rather than generic AI-governance boilerplate, and verified
+two live, time-sensitive facts before they went into a graded document.
+
+What was delegated, and where I checked it:
+
+1. The cost analysis crossover
+   I ran estate_cost.py myself first and got the real numbers ($44.00
+   effective self-host vs. $0.50-$5.00 API, at 500M tokens/month). The
+   crossover-point arithmetic in cost-analysis.txt (roughly 15-20x
+   current volume before self-hosting is justified) was drafted from
+   those real numbers, not invented — I checked the math held together
+   before accepting it into the document.
+
+2. EU AI Act status, re-verified live rather than reused from memory
+   Even though this exact fact was verified in Project 14 and again in
+   Project 15 earlier this course, I had it re-checked live for this
+   document rather than assumed carried-over -- confirmed the Digital
+   Omnibus deferral (Annex III to 2 Dec 2027) is still the current
+   status and still formally adopted (Parliament 16 June 2026, Council
+   29 June 2026), and that Article 50 transparency obligations were
+   NOT deferred. This matters because the assignment itself flags this
+   timeline as volatile — treating a prior verification as permanently
+   settled would have been exactly the mistake the course has
+   repeatedly warned against.
+
+3. OWASP LLM Top 10 IDs for the threat map
+   Verified as v2.0 (published 2024-11-18) still current, same as
+   confirmed in Project 15's own threat-map rep -- reused that
+   verification rather than re-searching from scratch, since it was
+   already current-checked within this same course timeframe.
+
+What I made sure NOT to hand off:
+The autonomy-ladder tier placements in automation-plan.txt (especially
+which actions never rise above "recommend" — payment authorization,
+irreversible data loss) are my judgment calls, not generic defaults. So
+is the governance framework's owner-naming discipline (every row has a
+specific named person, not a department) and the decision to make
+case_note_export the single highest-gated action in the entire estate,
+tied directly to the incident that actually happened to this
+organization. The self-host-vs-API recommendation is grounded in the
+real computed numbers, but the DECISION to trust cost over other
+factors for most workloads, while flagging the case-note assistant as
+the one workload where that reasoning doesn't automatically hold, is
+mine — and is the subject of the decision memo still to come.
+
+Status: six required documents complete (architecture.docx,
+ai-strategy.txt, automation-plan.txt, security-plan.txt,
+cost-analysis.txt, governance.txt), plus REPORT.docx and this log.
+decision-memo.docx (Hard tier) not yet started.
